@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Environmental Risk Forecast & Alert App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* RTL Support */
+        body.rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .language-switch {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: rgba(255,255,255,0.4);
+            font-weight: bold;
+        }
+
+        /* Content */
+        .content {
+            padding: 20px;
+        }
+
+        /* Location Card */
+        .location-card {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .location-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .location-title {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .change-location {
+            color: #667eea;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .location-text {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Risk Level Card */
+        .risk-card {
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: white;
+            transition: all 0.3s;
+        }
+
+        .risk-card.low {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+        }
+
+        .risk-card.medium {
+            background: linear-gradient(135deg, #ffa500, #ff8c00);
+        }
+
+        .risk-card.high {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+        }
+
+        .overall-risk-label {
+            font-size: 16px;
+            opacity: 0.9;
+            margin-bottom: 10px;
+        }
+
+        .overall-risk-level {
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        /* Warning Card */
+        .warning-card {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .warning-text {
+            color: #e65100;
+            font-size: 16px;
+        }
+
+        /* Weather Dashboard */
+        .weather-dashboard {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .weather-metric {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* Risks Section */
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 20px 0 15px 0;
+        }
+
+        .risk-item {
+            background: white;
+            border-left: 4px solid;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .risk-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .risk-type {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .risk-level {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .risk-level.low { background: #4caf50; }
+        .risk-level.medium { background: #ffa500; }
+        .risk-level.high { background: #ff4444; }
+
+        .risk-message {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* Forecast Timeline */
+        .forecast-timeline {
+            background: #f5f5f5;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .forecast-item {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .forecast-item:last-child {
+            border-bottom: none;
+        }
+
+        .forecast-time {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .time {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .forecast-risk {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+        }
+
+        .forecast-status {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .forecast-risks {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Settings Button */
+        .settings-btn {
+            width: 100%;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .disclaimer-text {
+            line-height: 1.6;
+            color: #666;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #ccc;
+            color: #333;
+        }
+
+        /* Loading Spinner */
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Manual Location Input */
+        .location-input {
+            margin-top: 10px;
+        }
+
+        .location-input input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .weather-dashboard {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="app">
+        <div class="header">
+            <h1 id="app-title">Environmental Risk Alert</h1>
+            <div class="language-switch">
+                <button class="lang-btn" onclick="switchLanguage('en')">English</button>
+                <button class="lang-btn" onclick="switchLanguage('ar')">العربية</button>
+            </div>
+        </div>
+        <div class="content" id="content">
+            <div class="loading">
+                <div class="spinner"></div>
+                <p id="loading-text">Loading weather data...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disclaimer Modal -->
+    <div id="disclaimer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="disclaimer-title">Legal Disclaimer</div>
+            <div class="modal-body">
+                <div class="disclaimer-text" id="disclaimer-text">
+                    This application provides general informational alerts based on publicly available data and automated analysis.
+                    It does not replace official government warnings or emergency systems.
+                    Data accuracy and timing may vary depending on location and external sources.
+                    Users should always follow local authorities and official safety instructions.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="acceptDisclaimer()" id="accept-btn">Accept and Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header" id="settings-title">Settings</div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <h3 id="api-key-title">API Configuration</h3>
+                    <p id="api-key-desc" style="font-size: 14px; color: #666; margin-bottom: 10px;">
+                        Using DEMO_KEY_123 for testing. Replace with your OpenWeather API key for real data.
+                    </p>
+                    <input type="text" id="api-key-input" placeholder="Enter OpenWeather API Key" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <button class="btn btn-primary" style="margin-top: 10px;" onclick="saveApiKey()">Save API Key</button>
+                </div>
+                <div>
+                    <h3 id="location-title">Manual Location</h3>
+                    <div class="location-input">
+                        <input type="text" id="lat-input" placeholder="Latitude">
+                        <input type="text" id="lon-input" placeholder="Longitude">
+                        <button class="btn btn-primary" onclick="setManualLocation()">Set Location</button>
+                        <button class="btn btn-secondary" onclick="useCurrentLocation()">Use Current Location</button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSettings()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            en: {
+                appTitle: 'Environmental Risk Alert',
+                loading: 'Loading weather data...',
+                currentLocation: 'Current Location',
+                changeLocation: 'Change',
+                locationUnknown: 'Location unknown',
+                overallRisk: 'Overall Risk Level',
+                low: 'Low',
+                medium: 'Medium',
+                high: 'High',
+                currentRisks: 'Current Risks',
+                forecastTimeline: 'Forecast Timeline',
+                settings: 'Settings',
+                temperature: 'Temperature',
+                windSpeed: 'Wind',
+                precipitation: 'Rain',
+                humidity: 'Humidity',
+                airQuality: 'Air Quality',
+                condition: 'Condition',
+                good: 'Good',
+                moderate: 'Moderate',
+                poor: 'Poor',
+                na: 'N/A',
+                active: 'Active',
+                upcoming: 'Upcoming',
+                risk: 'Risk',
+                noRisks: 'No significant risks detected',
+                disclaimer: 'Legal Disclaimer',
+                disclaimerText: 'This application provides general informational alerts based on publicly available data and automated analysis.\n\nIt does not replace official government warnings or emergency systems.\n\nData accuracy and timing may vary depending on location and external sources.\n\nUsers should always follow local authorities and official safety instructions.',
+                accept: 'Accept and Continue',
+                manualLocation: 'Manual Location',
+                backToHome: 'Back to Home',
+                notifications: 'Notifications',
+                apiKey: 'API Configuration',
+                apiKeyInstructions: 'Using DEMO_KEY_123 for testing. Replace with your OpenWeather API key for real data.',
+                save: 'Save',
+                close: 'Close',
+                setLocation: 'Set Location',
+                useCurrent: 'Use Current Location'
+            },
+            ar: {
+                appTitle: 'تنبيه المخاطر البيئية',
+                loading: 'جاري تحميل بيانات الطقس...',
+                currentLocation: 'الموقع الحالي',
+                changeLocation: 'تغيير',
+                locationUnknown: 'الموقع غير معروف',
+                overallRisk: 'مستوى المخاطر العام',
+                low: 'منخفض',
+                medium: 'متوسط',
+                high: 'مرتفع',
+                currentRisks: 'المخاطر الحالية',
+                forecastTimeline: 'الجدول الزمني للتوقعات',
+                settings: 'الإعدادات',
+                temperature: 'درجة الحرارة',
+                windSpeed: 'الرياح',
+                precipitation: 'الأمطار',
+                humidity: 'الرطوبة',
+                airQuality: 'جودة الهواء',
+                condition: 'الحالة',
+                good: 'جيد',
+                moderate: 'متوسط',
+                poor: 'سيء',
+                na: 'غير متوفر',
+                active: 'نشط',
+                upcoming: 'قادم',
+                risk: 'خطر',
+                noRisks: 'لم يتم اكتشاف مخاطر كبيرة',
+                disclaimer: 'إخلاء المسؤولية',
+                disclaimerText: 'يقدم هذا التطبيق تنبيهات إعلامية عامة بناءً على بيانات متاحة للجمهور وتحليل آلي.\n\nلا يحل هذا التطبيق محل التحذيرات الرسمية من الحكومة أو أنظمة الطوارئ.\n\nقد تختلف دقة البيانات وتوقيتها حسب الموقع والمصادر الخارجية.\n\nيجب على المستخدمين دائمًا اتباع السلطات المحلية وتعليمات السلامة الرسمية.',
+                accept: 'قبول والمتابعة',
+                manualLocation: 'موقع يدوي',
+                backToHome: 'العودة للرئيسية',
+                notifications: 'الإشعارات',
+                apiKey: 'إعدادات API',
+                apiKeyInstructions: 'استخدام DEMO_KEY_123 للاختبار. استبدل بمفتاح API الخاص بـ OpenWeather للبيانات الحقيقية.',
+                save: 'حفظ',
+                close: 'إغلاق',
+                setLocation: 'تحديد الموقع',
+                useCurrent: 'استخدام الموقع الحالي'
+            }
+        };
+
+        let currentLanguage = 'en';
+        let disclaimerAccepted = false;
+        let currentLocation = null;
+        let weatherData = null;
+        let apiKey = localStorage.getItem('openweather_api_key') || 'DEMO_KEY_123';
+
+        // Risk Engine Logic
+        const RiskEngine = {
+            analyzeHeatRisk(temperature) {
+                if (temperature >= 40) return { level: 'High', message: 'High heat risk - avoid outdoor exposure' };
+                if (temperature >= 35) return { level: 'Medium', message: 'Medium heat risk - stay hydrated' };
+                if (temperature >= 25) return { level: 'Low', message: 'Low heat risk - normal activities' };
+                return null;
+            },
+
+            analyzeColdRisk(temperature) {
+                if (temperature < 5) return { level: 'High', message: 'Extreme cold risk - stay indoors' };
+                if (temperature < 10) return { level: 'Medium', message: 'Cold risk - dress warmly' };
+                if (temperature < 15) return { level: 'Low', message: 'Mild cold - light jacket recommended' };
+                return null;
+            },
+
+            analyzeStormRisk(windSpeed, weatherCondition) {
+                const isThunderstorm = weatherCondition === 'Thunderstorm';
+                if (windSpeed > 60 || isThunderstorm) {
+                    return { level: 'High', message: 'Storm risk increasing in your area - seek shelter' };
+                }
+                if (windSpeed > 40) {
+                    return { level: 'Medium', message: 'Strong winds expected - secure outdoor items' };
+                }
+                return null;
+            },
+
+            analyzeFloodRisk(precipitation) {
+                if (precipitation > 50) {
+                    return { level: 'High', message: 'Heavy rain possible flooding - avoid low-lying areas' };
+                }
+                if (precipitation > 20) {
+                    return { level: 'Medium', message: 'Moderate rain - watch for standing water' };
+                }
+                return null;
+            },
+
+            analyzeVisibilityRisk(weatherCondition, description) {
+                const fogKeywords = ['fog', 'mist', 'haze'];
+                const sandstormKeywords = ['sand', 'dust', 'sandstorm'];
+                const conditionLower = (weatherCondition + ' ' + description).toLowerCase();
+                
+                if (sandstormKeywords.some(keyword => conditionLower.includes(keyword))) {
+                    return { level: 'High', message: 'Low visibility - drive carefully, reduce speed' };
+                }
+                if (fogKeywords.some(keyword => conditionLower.includes(keyword))) {
+                    return { level: 'Medium', message: 'Foggy conditions - use fog lights' };
+                }
+                return null;
+            },
+
+            analyzeAirQualityRisk(aqi) {
+                if (!aqi) return null;
+                if (aqi > 150) {
+                    return { level: 'High', message: 'Poor air quality - avoid outdoor activities' };
+                }
+                if (aqi > 100) {
+                    return { level: 'Medium', message: 'Moderate air quality - limit exertion' };
+                }
+                return null;
+            },
+
+            analyzeAllRisks(data) {
+                const risks = [];
+                
+                const heatRisk = this.analyzeHeatRisk(data.temperature);
+                if (heatRisk) risks.push({ type: 'Heat', ...heatRisk });
+                
+                const coldRisk = this.analyzeColdRisk(data.temperature);
+                if (coldRisk) risks.push({ type: 'Cold', ...coldRisk });
+                
+                const stormRisk = this.analyzeStormRisk(data.windSpeed, data.weatherCondition);
+                if (stormRisk) risks.push({ type: 'Storm', ...stormRisk });
+                
+                const floodRisk = this.analyzeFloodRisk(data.precipitation);
+                if (floodRisk) risks.push({ type: 'Flood', ...floodRisk });
+                
+                const visibilityRisk = this.analyzeVisibilityRisk(data.weatherCondition, data.description);
+                if (visibilityRisk) risks.push({ type: 'Visibility', ...visibilityRisk });
+                
+                const airQualityRisk = this.analyzeAirQualityRisk(data.airQuality);
+                if (airQualityRisk) risks.push({ type: 'Air Quality', ...airQualityRisk });
+                
+                let overallRisk = 'Low';
+                let warningMessage = '';
+                
+                for (const risk of risks) {
+                    if (risk.level === 'High') {
+                        overallRisk = 'High';
+                        warningMessage = risk.message;
+                        break;
+                    } else if (risk.level === 'Medium' && overallRisk !== 'High') {
+                        overallRisk = 'Medium';
+                        warningMessage = risk.message;
+                    }
+                }
+                
+                return { risks, overallRisk, warningMessage };
+            },
+
+            analyzeForecast(forecastData) {
+                return forecastData.map(forecast => {
+                    const analysis = this.analyzeAllRisks(forecast);
+                    return {
+                        timestamp: forecast.timestamp,
+                        ...analysis,
+                        isActive: forecast.timestamp <= Date.now() / 1000
+                    };
+                });
+            }
+        };
+
+        // Weather Service
+        const WeatherService = {
+            async fetchWeatherData(latitude, longitude) {
+                if (apiKey === 'DEMO_KEY_123') {
+                    return this.getDummyData();
+                }
+
+                try {
+                    const currentResponse = await fetch(
+                        `https://api.openweathermap.org/data/2.5/weather?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`
+                    );
+                    const currentData = await currentResponse.json();
+
+                    const forecastResponse = await fetch(
+                        `https://api.openweathermap.org/data/2.5/forecast?lat=${latitude}&lon=${longitude}&appid=${apiKey}&units=metric`
+                    );
+                    const forecastData = await forecastResponse.json();
+
+                    let airQuality = null;
+                    try {
+                        const aqResponse = await fetch(
+                            `https://api.openweathermap.org/data/2.5/air_pollution?lat=${latitude}&lon=${longitude}&appid=${apiKey}`
+                        );
+                        const aqData = await aqResponse.json();
+                        airQuality = aqData.list[0].main.aqi;
+                    } catch (error) {
+                        console.log('Air quality not available');
+                    }
+
+                    const next24Hours = forecastData.list.slice(0, 8);
+
+                    return {
+                        temperature: currentData.main.temp,
+                        windSpeed: currentData.wind.speed * 3.6,
+                        precipitation: currentData.rain ? currentData.rain['1h'] || 0 : 0,
+                        humidity: currentData.main.humidity,
+                        airQuality: airQuality,
+                        weatherCondition: currentData.weather[0].main,
+                        description: currentData.weather[0].description,
+                        timestamp: currentData.dt,
+                        forecast: next24Hours.map(item => ({
+                            timestamp: item.dt,
+                            temperature: item.main.temp,
+                            windSpeed: item.wind.speed * 3.6,
+                            precipitation: item.rain ? item.rain['3h'] || 0 : 0,
+                            humidity: item.main.humidity,
+                            weatherCondition: item.weather[0].main,
+                            description: item.weather[0].description,
+                        }))
+                    };
+                } catch (error) {
+                    console.error('API Error:', error);
+                    return this.getDummyData();
+                }
+            },
+
+            getDummyData() {
+                return {
+                    temperature: 28,
+                    windSpeed: 25,
+                    precipitation: 5,
+                    humidity: 65,
+                    airQuality: 2,
+                    weatherCondition: 'Clear',
+                    description: 'clear sky',
+                    timestamp: Date.now() / 1000,
+                    forecast: [
+                        {
+                            timestamp: (Date.now() / 1000) + 10800,
+                            temperature: 27,
+                            windSpeed: 28,
+                            precipitation: 8,
+                            humidity: 68,
+                            weatherCondition: 'Clouds',
+                            description: 'scattered clouds',
+                        },
+                        {
+                            timestamp: (Date.now() / 1000) + 21600,
+                            temperature: 26,
+                            windSpeed: 35,
+                            precipitation: 15,
+                            humidity: 72,
+                            weatherCondition: 'Rain',
+                            description: 'light rain',
+                        },
+                        {
+                            timestamp: (Date.now() / 1000) + 32400,
+                            temperature: 24,
+                            windSpeed: 45,
+                            precipitation: 25,
+                            humidity: 78,
+                            weatherCondition: 'Rain',
+                            description: 'moderate rain',
+                        },
+                        {
+                            timestamp: (Date.now() / 1000) + 43200,
+                            temperature: 22,
+                            windSpeed: 55,
+                            precipitation: 40,
+                            humidity: 82,
+                            weatherCondition: 'Thunderstorm',
+                            description: 'thunderstorm',
+                        },
+                    ]
+                };
+            }
+        };
+
+        // Location Service
+        const LocationService = {
+            async getCurrentPosition() {
+                return new Promise((resolve, reject) => {
+                    if (!navigator.geolocation) {
+                        reject(new Error('Geolocation not supported'));
+                        return;
+                    }
+                    navigator.geolocation.getCurrentPosition(resolve, reject);
+                });
+            }
+        };
+
+        // Notification Service
+        const NotificationService = {
+            sendNotification(title, message) {
+                if (Notification.permission === 'granted') {
+                    new Notification(title, { body: message });
+                }
+            }
+        };
+
+        // UI Rendering
+        async function loadWeatherData() {
+            const content = document.getElementById('content');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>${translations[currentLanguage].loading}</p>
+                </div>
+            `;
+
+            try {
+                if (!currentLocation) {
+                    const position = await LocationService.getCurrentPosition();
+                    currentLocation = {
+                        lat: position.coords.latitude,
+                        lon: position.coords.longitude
+                    };
+                }
+
+                weatherData = await WeatherService.fetchWeatherData(currentLocation.lat, currentLocation.lon);
+                renderDashboard();
+            } catch (error) {
+                console.error('Error loading weather:', error);
+                weatherData = WeatherService.getDummyData();
+                renderDashboard();
+            }
+        }
+
+        function renderDashboard() {
+            const analysis = RiskEngine.analyzeAllRisks(weatherData);
+            const forecastAnalysis = RiskEngine.analyzeForecast(weatherData.forecast);
+            const t = translations[currentLanguage];
+
+            const getAQILabel = (aqi) => {
+                if (!aqi) return t.na;
+                if (aqi === 1) return t.good;
+                if (aqi === 2) return t.moderate;
+                return t.poor;
+            };
+
+            const getRiskLevelClass = (level) => {
+                return level.toLowerCase();
+            };
+
+            const formatTime = (timestamp) => {
+                const date = new Date(timestamp * 1000);
+                return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            };
+
+            let html = `
+                <!-- Location Card -->
+                <div class="location-card">
+                    <div class="location-header">
+                        <span class="location-title">${t.currentLocation}</span>
+                        <span class="change-location" onclick="openSettings()">${t.changeLocation}</span>
+                    </div>
+                    <div class="location-text">
+                        ${currentLocation ? `${currentLocation.lat.toFixed(2)}, ${currentLocation.lon.toFixed(2)}` : t.locationUnknown}
+                    </div>
+                </div>
+
+                <!-- Overall Risk Card -->
+                <div class="risk-card ${getRiskLevelClass(analysis.overallRisk)}">
+                    <div class="overall-risk-label">${t.overallRisk}</div>
+                    <div class="overall-risk-level">${t[analysis.overallRisk.toLowerCase()]}</div>
+                </div>
+            `;
+
+            // Warning Message
+            if (analysis.warningMessage) {
+                html += `
+                    <div class="warning-card">
+                        <div class="warning-text">⚠️ ${analysis.warningMessage}</div>
+                    </div>
+                `;
+            }
+
+            // Weather Dashboard
+            html += `
+                <div class="weather-dashboard">
+                    <div class="weather-metric">
+                        <div class="metric-value">${Math.round(weatherData.temperature)}°C</div>
+                        <div class="metric-label">${t.temperature}</div>
+                    </div>
+                    <div class="weather-metric">
+                        <div class="metric-value">${Math.round(weatherData.windSpeed)}</div>
+                        <div class="metric-label">${t.windSpeed} km/h</div>
+                    </div>
+                    <div class="weather-metric">
+                        <div class="metric-value">${weatherData.precipitation}</div>
+                        <div class="metric-label">${t.precipitation} mm</div>
+                    </div>
+                    <div class="weather-metric">
+                        <div class="metric-value">${weatherData.humidity}%</div>
+                        <div class="metric-label">${t.humidity}</div>
+                    </div>
+                    <div class="weather-metric">
+                        <div class="metric-value">${getAQILabel(weatherData.airQuality)}</div>
+                        <div class="metric-label">${t.airQuality}</div>
+                    </div>
+                    <div class="weather-metric">
+                        <div class="metric-value">${weatherData.weatherCondition}</div>
+                        <div class="metric-label">${t.condition}</div>
+                    </div>
+                </div>
+            `;
+
+            // Current Risks
+            html += `<div class="section-title">${t.currentRisks}</div>`;
+            if (analysis.risks.length > 0) {
+                analysis.risks.forEach(risk => {
+                    html += `
+                        <div class="risk-item" style="border-left-color: ${risk.level === 'High' ? '#ff4444' : risk.level === 'Medium' ? '#ffa500' : '#4caf50'}">
+                            <div class="risk-header">
+                                <span class="risk-type">${risk.type} ${t.risk}</span>
+                                <span class="risk-level ${getRiskLevelClass(risk.level)}">${t[risk.level.toLowerCase()]}</span>
+                            </div>
+                            <div class="risk-message">${risk.message}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                html += `<div class="risk-item"><div class="risk-message">${t.noRisks}</div></div>`;
+            }
+
+            // Forecast Timeline
+            html += `<div class="section-title">${t.forecastTimeline}</div>`;
+            html += `<div class="forecast-timeline">`;
+            forecastAnalysis.forEach(forecast => {
+                html += `
+                    <div class="forecast-item">
+                        <div class="forecast-time">
+                            <span class="time">${formatTime(forecast.timestamp)}</span>
+                            <span class="forecast-risk ${getRiskLevelClass(forecast.overallRisk)}">${t[forecast.overallRisk.toLowerCase()]}</span>
+                        </div>
+                        <div class="forecast-status">${forecast.isActive ? t.active : t.upcoming}</div>
+                        <div class="forecast-risks">${forecast.risks.map(r => r.type).join(', ') || t.noRisks}</div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+
+            // Settings Button
+            html += `<button class="settings-btn" onclick="openSettings()">⚙️ ${t.settings}</button>`;
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        // Settings Functions
+        function openSettings() {
+            const modal = document.getElementById('settings-modal');
+            const t = translations[currentLanguage];
+            
+            document.getElementById('settings-title').textContent = t.settings;
+            document.getElementById('api-key-title').textContent = t.apiKey;
+            document.getElementById('api-key-desc').textContent = t.apiKeyInstructions;
+            document.getElementById('location-title').textContent = t.manualLocation;
+            document.getElementById('api-key-input').value = apiKey;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        function saveApiKey() {
+            const newKey = document.getElementById('api-key-input').value;
+            if (newKey) {
+                apiKey = newKey;
+                localStorage.setItem('openweather_api_key', newKey);
+                alert('API Key saved! Reloading weather data...');
+                loadWeatherData();
+                closeSettings();
+            }
+        }
+
+        function setManualLocation() {
+            const lat = parseFloat(document.getElementById('lat-input').value);
+            const lon = parseFloat(document.getElementById('lon-input').value);
+            
+            if (!isNaN(lat) && !isNaN(lon)) {
+                currentLocation = { lat, lon };
+                loadWeatherData();
+                closeSettings();
+            } else {
+                alert('Please enter valid coordinates');
+            }
+        }
+
+        async function useCurrentLocation() {
+            try {
+                const position = await LocationService.getCurrentPosition();
+                currentLocation = {
+                    lat: position.coords.latitude,
+                    lon: position.coords.longitude
+                };
+                loadWeatherData();
+                closeSettings();
+            } catch (error) {
+                alert('Could not get current location');
+            }
+        }
+
+        // Language Switch
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('language', lang);
+            
+            // Apply RTL for Arabic
+            if (lang === 'ar') {
+                document.body.classList.add('rtl');
+            } else {
+                document.body.classList.remove('rtl');
+            }
+            
+            document.getElementById('app-title').textContent = translations[lang].appTitle;
+            
+            if (disclaimerAccepted && weatherData) {
+                renderDashboard();
+            } else if (disclaimerAccepted) {
+                loadWeatherData();
+            }
+        }
+
+        // Disclaimer
+        function acceptDisclaimer() {
+            disclaimerAccepted = true;
+            localStorage.setItem('disclaimerAccepted', 'true');
+            document.getElementById('disclaimer-modal').style.display = 'none';
+            loadWeatherData();
+            
+            // Request notification permission
+            if ('Notification' in window && Notification.permission !== 'granted') {
+                Notification.requestPermission();
+            }
+        }
+
+        // Check for stored preferences
+        function initialize() {
+            const storedLang = localStorage.getItem('language');
+            const storedDisclaimer = localStorage.getItem('disclaimerAccepted');
+            const storedLocation = localStorage.getItem('manualLocation');
+            
+            if (storedLang) {
+                currentLanguage = storedLang;
+                switchLanguage(currentLanguage);
+            }
+            
+            if (storedDisclaimer === 'true') {
+                disclaimerAccepted = true;
+                loadWeatherData();
+            } else {
+                document.getElementById('disclaimer-modal').style.display = 'flex';
+            }
+            
+            if (storedLocation) {
+                currentLocation = JSON.parse(storedLocation);
+            }
+        }
+
+        // Check for high-risk notifications periodically
+        setInterval(() => {
+            if (weatherData && disclaimerAccepted && Notification.permission === 'granted') {
+                const analysis = RiskEngine.analyzeAllRisks(weatherData);
+                if (analysis.overallRisk === 'High') {
+                    NotificationService.sendNotification(
+                        '⚠️ High Risk Alert',
+                        analysis.warningMessage
+                    );
+                }
+                
+                // Check forecast for upcoming risks
+                const forecastAnalysis = RiskEngine.analyzeForecast(weatherData.forecast);
+                const now = Date.now() / 1000;
+                forecastAnalysis.forEach(forecast => {
+                    if (forecast.timestamp > now && forecast.timestamp <= now + 3600 && forecast.overallRisk === 'High') {
+                        NotificationService.sendNotification(
+                            '⚠️ Upcoming Risk Alert',
+                            `High risk expected within the next hour`
+                        );
+                    }
+                });
+            }
+        }, 300000); // Check every 5 minutes
+
+        // Start the app
+        initialize();
+    </script>
+</body>
+</html>
